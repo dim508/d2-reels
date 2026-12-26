@@ -2450,7 +2450,7 @@ var qrcode = function() {
 <script>
 {
 const $=i=>document.getElementById(i);
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const RACE_MS=15000, FULL_MS=8000;
 const COLORS=['#e8322b','#ffd21f','#2467e0','#23a455','#f47a1f','#8e3fc0','#f4f4f4','#1b1f24','#ff6fae','#12a6a0','#8a5a34','#9aa7b0'];
 // Алты кузов түрі, екі айналым: 12 бірегей машина
@@ -2492,7 +2492,7 @@ function host(){
     p:[...P].map(([id,p])=>({id,name:p.name,car:p.car,lvl:p.lvl,pos:Math.min(1,p.pos),peak:p.peak,place:p.place,wins:wins.get(id)||0}))});
 
   function connect(i){
-    if(i>=BROKERS.length){$('hstat').textContent='Байланыс жоқ. Интернетті тексеріп, бетті жаңартыңыз.';return}
+    if(i>=BROKERS.length){$('hstat').textContent='Байланыс жоқ, қайта байқап жатыр…';setTimeout(connect,3000,0);return}
     let ok=false;
     const c=mqtt.connect(BROKERS[i],{connectTimeout:6000,reconnectPeriod:2000,keepalive:20});
     const timer=setTimeout(()=>{if(!ok){c.end(true);connect(i+1)}},7000);
