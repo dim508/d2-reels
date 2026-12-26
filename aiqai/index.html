@@ -2451,6 +2451,12 @@ var qrcode = function() {
 {
 const $=i=>document.getElementById(i);
 const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const net=(onUp,onMsg)=>{
+  const cs=[],o={get connected(){return cs.some(c=>c.connected)},get n(){return cs.filter(c=>c.connected).length},
+    publish(t,m,x){for(const c of cs)if(c.connected)c.publish(t,m,x||{})}};
+  BROKERS.forEach((u,i)=>setTimeout(()=>{let c;try{c=mqtt.connect(u,{connectTimeout:12000,reconnectPeriod:3000,keepalive:20})}catch{return}
+    c.on('error',()=>{});c.on('connect',()=>onUp(c));c.on('message',onMsg);cs.push(c)},i*150));
+  return o};
 const RACE_MS=15000, FULL_MS=8000;
 const COLORS=['#e8322b','#ffd21f','#2467e0','#23a455','#f47a1f','#8e3fc0','#f4f4f4','#1b1f24','#ff6fae','#12a6a0','#8a5a34','#9aa7b0'];
 // Алты кузов түрі, екі айналым: 12 бірегей машина
@@ -2469,8 +2475,8 @@ const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textCo
 const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
 const show=(id,on)=>{$(id).hidden=!on};
-const LINK=location.hash.match(/^#([a-z0-9]{10})-(\d)(?:-([a-z0-9]{12}))?$/);
-if(LINK&&BROKERS[+LINK[2]])LINK[3]?admin(LINK[1],+LINK[2],LINK[3]):player(LINK[1],+LINK[2]);else host();
+const LINK=location.hash.match(/^#([a-z0-9]{10})(?:-([a-z0-9]{12}))?$/);
+if(LINK)LINK[2]?admin(LINK[1],LINK[2]):player(LINK[1]);else host();
 addEventListener('hashchange',()=>location.reload());
 
 function confetti(){
@@ -2483,31 +2489,24 @@ function host(){
   const room=keep('room',10),key=keep('key',12);
   const base='aiqai-jarysy/'+room,A=base+'/a/'+key;
   const P=new Map(),banned=new Set(),wins=new Map();
-  let phase='lobby',cli,t0=0,last=0,count=0,ticks=0;
+  const seen=new Set();let phase='lobby',cli,t0=0,last=0,count=0,ticks=0;
   const pubj=(t,o,r)=>cli&&cli.connected&&cli.publish(t,JSON.stringify(o),{retain:!!r});
   // Ойыншыларға орын тек админ жариялағаннан кейін кетеді
   const send=()=>{const e=phase==='end';
-    pubj(base+'/s',{phase,count,p:[...P].map(([id,p])=>[id,p.car,e?p.place:0,e?Math.round(p.peak*100):0])},true);sendA()};
-  const sendA=()=>pubj(A+'/s',{phase,left:phase==='race'?Math.max(0,Math.ceil((RACE_MS-Date.now()+t0)/1000)):count,
+    pubj(base+'/s',{t:Date.now(),phase,count,p:[...P].map(([id,p])=>[id,p.car,e?p.place:0,e?Math.round(p.peak*100):0])},true);sendA()};
+  const sendA=()=>pubj(A+'/s',{t:Date.now(),phase,left:phase==='race'?Math.max(0,Math.ceil((RACE_MS-Date.now()+t0)/1000)):count,
     p:[...P].map(([id,p])=>({id,name:p.name,car:p.car,lvl:p.lvl,pos:Math.min(1,p.pos),peak:p.peak,place:p.place,wins:wins.get(id)||0}))});
 
-  function connect(i){
-    if(i>=BROKERS.length){$('hstat').textContent='Байланыс жоқ, қайта байқап жатыр…';setTimeout(connect,3000,0);return}
-    let ok=false;
-    const c=mqtt.connect(BROKERS[i],{connectTimeout:6000,reconnectPeriod:2000,keepalive:20});
-    const timer=setTimeout(()=>{if(!ok){c.end(true);connect(i+1)}},7000);
-    c.on('error',()=>{});
-    c.on('connect',()=>{
-      if(!ok){ok=true;clearTimeout(timer);cli=c;
-        const u=location.href.split('#')[0]+'#'+room+'-'+i;
-        draw('qr','link',u);draw('aqr','alink',u+'-'+key);$('abtn').disabled=false}
-      c.subscribe([base+'/p/+',A+'/c']);$('hstat').textContent='Дайын. Телефондар қосыла алады.';send();
-    });
-    c.on('close',()=>{if(ok)$('hstat').textContent='Байланыс үзілді, қайта қосылып жатыр…'});
-    c.on('message',(t,m)=>{const d=parse(m);if(!d||typeof d!=='object')return;t===A+'/c'?cmd(d):onMsg(t.split('/').pop(),d)});
+  function connect(){
+    const u=location.href.split('#')[0]+'#'+room;
+    draw('qr','link',u);draw('aqr','alink',u+'-'+key);$('abtn').disabled=false;
+    cli=net(c=>c.subscribe([base+'/p/+',A+'/c'],()=>send()),(t,m)=>{const d=parse(m);if(!d||typeof d!=='object')return;t===A+'/c'?cmd(d):onMsg(t.split('/').pop(),d)});
+    const t=Date.now();
+    setInterval(()=>{$('hstat').textContent=cli.connected?'Дайын. Телефондар қосыла алады.':Date.now()-t<15000?'Байланыс орнап жатыр…':'Байланыс әлі жоқ. Басқа интернетпен (мысалы, телефон интернетімен) байқап көріңіз.'},500);
   }
   function draw(q,l,url){const c=qrcode(0,'M');c.addData(url);c.make();$(q).innerHTML=c.createSvgTag({scalable:true,margin:1});$(l).textContent=url}
   function cmd(d){
+    if(seen.has(d.k))return;seen.add(d.k);
     if(d.c==='hi'){if($('dlg').open)$('dlg').close();sendA()}
     if(d.c==='start')start();
     if(d.c==='stop'&&phase==='race')finish();
@@ -2571,17 +2570,15 @@ function host(){
   function again(){if(phase!=='end')return;phase='lobby';banned.clear();for(const p of P.values())Object.assign(p,{seen:Date.now(),pos:0,peak:0,place:0});view();render();send()}
   $('start').onclick=start;$('reveal').onclick=reveal;$('again').onclick=again;
   $('abtn').onclick=()=>$('dlg').showModal();$('dclose').onclick=()=>$('dlg').close();
-  render();connect(0);
+  render();connect();
 }
 
-function admin(room,bi,key){
+function admin(room,key){
   show('admin',true);document.title='Админ: Айқай жарысы';awake();
   const A='aiqai-jarysy/'+room+'/a/'+key;let got=0,ph='',rows=new Map();
-  const cli=mqtt.connect(BROKERS[bi],{connectTimeout:8000,reconnectPeriod:2000,keepalive:20});
-  const go=(c,id)=>cli.connected&&cli.publish(A+'/c',JSON.stringify({c,id}));
-  cli.on('error',()=>{});
-  cli.on('connect',()=>cli.subscribe(A+'/s',()=>go('hi')));
-  cli.on('message',(t,m)=>{const d=parse(m);if(d&&Array.isArray(d.p)){got=Date.now();draw(d)}});
+  let T=0;
+  const go=(c,id)=>cli.publish(A+'/c',JSON.stringify({c,id,k:rid(8)}));
+  const cli=net(c=>c.subscribe(A+'/s',()=>go('hi')),(t,m)=>{const d=parse(m);if(d&&Array.isArray(d.p)&&d.t>T){T=d.t;got=Date.now();draw(d)}});
   setInterval(()=>{if(got&&Date.now()-got>5000)$('ast').textContent='Үлкен экранмен байланыс жоқ. Оның беті ашық тұрғанын тексер.'},1000);
   const btn=(t,c)=>{const b=el('button',t);b.className='go';b.onclick=()=>go(c);return b};
   function draw(d){
@@ -2605,16 +2602,14 @@ function admin(room,bi,key){
   }
 }
 
-function player(room,bi){
+function player(room){
   show('player',true);
   const base='aiqai-jarysy/'+room,id=store.get('pid')||rid(12);store.set('pid',id);
   let S=null,mine=-1,joined=false,wasIn=false,won=false,asked=0,name='',an,buf,sum=0,n=0,stream;
   $('name').value=store.get('name')||'';
-  const cli=mqtt.connect(BROKERS[bi],{connectTimeout:8000,reconnectPeriod:2000,keepalive:20});
-  cli.on('error',()=>{});
-  cli.on('connect',()=>cli.subscribe(base+'/s'));
-  cli.on('close',()=>{if(joined)$('msg').textContent='Байланыс үзілді, қайта қосылып жатыр…'});
-  cli.on('message',(t,m)=>{const d=parse(m);if(d&&Array.isArray(d.p)){S=d;update()}});
+  let T=0;
+  const cli=net(c=>c.subscribe(base+'/s'),(t,m)=>{const d=parse(m);if(d&&Array.isArray(d.p)&&d.t>T){T=d.t;S=d;update()}});
+  setInterval(()=>{if(joined&&!cli.connected)$('msg').textContent='Байланыс орнап жатыр…'},1000);
   const pub=o=>cli.connected&&cli.publish(base+'/p/'+id,JSON.stringify(o));
   const err=t=>{$('err').textContent=t;show('err',!!t)};
   $('cars').innerHTML=COLORS.map((c,i)=>`<button type="button" aria-label="Машина ${i+1}" aria-pressed="false">${car(i)}</button>`).join('');
