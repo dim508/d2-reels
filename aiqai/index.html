@@ -29,21 +29,23 @@ main{max-width:1240px;margin:auto;padding:24px 16px 32px}
 #qr svg,#aqr svg{display:block;width:100%;height:auto}
 .panel h2.c{text-align:center}
 #link,#alink{font-size:13px;overflow-wrap:anywhere;user-select:all}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0 20px}
-#list>div{background:#e4f6f8;border-radius:14px;padding:10px;text-align:center;font-weight:600;overflow-wrap:anywhere;animation:pop .35s}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:20px 0 0;font-size:14px}
+#list>div{background:#e4f6f8;border-radius:12px;padding:6px;line-height:1.2;text-align:center;font-weight:600;overflow-wrap:anywhere;animation:pop .35s}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 svg.car{display:block;width:100%;height:auto;overflow:visible}
 .wheel{transform-box:fill-box;transform-origin:center}
 .run .wheel{animation:spin .35s linear infinite}.run svg.car{animation:bob .22s ease-in-out infinite alternate}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{to{transform:translateY(-3px)}}
 .track{background:var(--road);margin:14px calc(50% - 50vw) 0;padding:6px 0;border-block:12px solid;border-image:repeating-linear-gradient(90deg,#e8322b 0 40px,#fff 40px 80px) 12}
-.lane{position:relative;height:var(--h,90px);border-bottom:3px dashed #ffffff66}
+.lane{position:relative;height:var(--h,90px);border-bottom:2px dashed #ffffff55}
 .lane:last-child{border:0}
 .lane::after{content:"";position:absolute;right:24px;top:0;bottom:0;width:20px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/20px 20px}
-.lane .mv{position:absolute;bottom:4px;left:0;width:calc(var(--h,90px)*1.7);transition:left .15s linear;z-index:1}
-.lane span{position:absolute;left:14px;top:4px;color:#fff;font-weight:600;font-size:16px}
+.lane .mv{position:absolute;bottom:2px;left:var(--nm);width:calc(var(--h,90px)*1.7);transition:left .15s linear;z-index:1}
+.lane span{position:absolute;left:12px;top:0;bottom:0;width:calc(var(--nm) - 18px);display:flex;align-items:center;color:#fff;font-weight:600;font-size:clamp(12px,calc(var(--h)*.6),22px);line-height:1;white-space:nowrap;overflow:hidden}
+.track{--nm:180px}
+@media(max-width:720px){.track{--nm:104px}}
 #big{position:fixed;inset:0;display:grid;place-items:center;font-size:min(45vw,60vh);font-weight:900;color:var(--sun);-webkit-text-stroke:8px var(--ink);pointer-events:none;z-index:5}
-#clock{font-size:clamp(28px,4vw,48px);line-height:1.1;font-weight:900;margin-top:14px}
+#clock{font-size:36px;line-height:1;font-weight:900;margin:0}
 #wait{text-align:center;margin:12vh auto 0;max-width:640px}#wait h2{font-size:40px}
 #end{text-align:center}
 .pod{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px auto 0;max-width:820px}
@@ -63,8 +65,8 @@ dialog::backdrop{background:#10262bcc}
 .player h1,.adm h1{font-size:38px;margin-bottom:16px}
 .player label{display:block;font-weight:600;margin:0 0 6px}
 .player input{width:100%;height:54px;border:2px solid var(--ink);border-radius:14px;padding:0 16px;font-size:18px;color:var(--ink);background:#fff;margin-bottom:16px}
-#cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
-#cars button{background:#e4f6f8;padding:10px 6px}#cars button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--ink)}
+#cars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
+#cars button{background:#e4f6f8;padding:4px;border-radius:10px}#cars button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--ink)}
 #cars button:disabled{opacity:.25}
 .player .go{width:100%;font-size:21px;padding:16px 12px}
 #my{width:66%;margin:8px auto 14px}
@@ -92,7 +94,7 @@ dialog::backdrop{background:#10262bcc}
 <path fill="#353e45" d="M0 820h1600v80H0z"/><path stroke="#fff" stroke-width="6" stroke-dasharray="50 40" d="M0 860h1600"/></svg>
 
 <main id="host" hidden>
-  <div class="bar"><h1>Айқай жарысы</h1><button id="abtn" disabled>Админ телефонын қосу</button></div>
+  <div class="bar" id="bar"><h1>Айқай жарысы</h1><button id="abtn" disabled>Админ телефонын қосу</button></div>
   <p id="hstat" role="status">Қосылып жатыр…</p>
   <section id="lobby">
     <div class="warn" id="local" hidden>Бұл файл әлі интернетке салынбаған. QR жұмыс істеуі үшін сайтты https хостингке жүктеп, сол сілтемені ашыңыз.</div>
@@ -101,8 +103,8 @@ dialog::backdrop{background:#10262bcc}
       <div class="panel">
         <h2 id="count">Ойыншыларды күтіп тұрмыз</h2>
         <p>Атыңды жаз, машинаңды таңда. Кім қатты айқайласа, сол озады.</p>
-        <div id="list"></div>
         <button class="go" id="start" disabled>Жарысты бастау</button>
+        <div id="list"></div>
       </div>
     </div>
   </section>
@@ -2457,9 +2459,9 @@ const net=(onUp,onMsg)=>{
   BROKERS.forEach((u,i)=>setTimeout(()=>{let c;try{c=mqtt.connect(u,{connectTimeout:12000,reconnectPeriod:3000,keepalive:20})}catch{return}
     c.on('error',()=>{});c.on('connect',()=>onUp(c));c.on('message',onMsg);cs.push(c)},i*150));
   return o};
-const RACE_MS=15000, FULL_MS=8000;
-const COLORS=['#e8322b','#ffd21f','#2467e0','#23a455','#f47a1f','#8e3fc0','#f4f4f4','#1b1f24','#ff6fae','#12a6a0','#8a5a34','#9aa7b0'];
-// Алты кузов түрі, екі айналым: 12 бірегей машина
+const MAX=25,RACE_MS=15000, FULL_MS=8000;
+const COLORS=['#e8322b','#ffd21f','#2467e0','#23a455','#f47a1f','#8e3fc0','#f4f4f4','#1b1f24','#ff6fae','#12a6a0','#8a5a34','#9aa7b0','#b6e34b','#1c2f7a','#7a1530','#c3a6f0','#ffc49b','#6b7a2c','#5fd0ff','#d41f8a','#d9b25f','#0f5e4a','#ff8a70','#5a4bd1','#e9f0a0'];
+// Алты кузов түрі, 25 бірегей машина
 const BODY=[
  ['M6 52V38l26-6 20-16h40l26 18 32 6v12z','M56 20h16v14H40zM78 20h13l20 14H78z'],
  ['M6 54V14h88l20 20h36v20z','M16 20h28v15H16zM50 20h28v15H50zM84 20h7l15 15H84z'],
@@ -2519,7 +2521,7 @@ function host(){
     if(d.bye){if(phase==='lobby'&&P.delete(id)){render();send()}return}
     if(!p){
       const n=d.car;
-      if(phase!=='lobby'||banned.has(id)||!Number.isInteger(n)||n<0||n>11||P.size>=12||[...P.values()].some(x=>x.car===n))return;
+      if(phase!=='lobby'||banned.has(id)||!Number.isInteger(n)||n<0||n>=MAX||P.size>=MAX||[...P.values()].some(x=>x.car===n))return;
       p={name:String(d.name||'Ойыншы').slice(0,14),car:n,lvl:0,peak:0,pos:0,place:0,seen:Date.now()};P.set(id,p);
       render();send();return;
     }
@@ -2527,15 +2529,15 @@ function host(){
   }
   function render(){
     $('list').replaceChildren(...[...P.values()].map(p=>{p.card=p.card||(()=>{const b=el('div');b.innerHTML=car(p.car);b.append(el('div',p.name));return b})();return p.card}));
-    $('count').textContent=P.size?`Ойыншылар: ${P.size} / 12`:'Ойыншыларды күтіп тұрмыз';
+    $('count').textContent=P.size?`Ойыншылар: ${P.size} / ${MAX}`:'Ойыншыларды күтіп тұрмыз';
     $('start').disabled=!P.size;
   }
-  function view(){show('lobby',phase==='lobby');show('race',phase==='count'||phase==='race');show('wait',phase==='wait');show('end',phase==='end');show('big',phase==='count');$('hstat').hidden=phase!=='lobby';scrollTo(0,0)}
+  function view(){show('lobby',phase==='lobby');show('bar',phase!=='count'&&phase!=='race');show('race',phase==='count'||phase==='race');show('wait',phase==='wait');show('end',phase==='end');show('big',phase==='count');$('hstat').hidden=phase!=='lobby';scrollTo(0,0)}
   function start(){
     if(phase!=='lobby'||!P.size)return;
     awake();phase='count';count=3;
     for(const p of P.values())Object.assign(p,{pos:0,peak:0,lvl:0,place:0});
-    $('track').style.setProperty('--h',Math.max(42,Math.min(120,Math.floor((innerHeight-220)/P.size)))+'px');
+    $('track').style.setProperty('--h',Math.max(20,Math.min(120,Math.floor((innerHeight-120)/P.size)))+'px');
     $('track').replaceChildren(...[...P.values()].map(p=>{const l=el('div');l.className='lane';l.innerHTML=`<div class="mv">${car(p.car)}</div>`;l.append(el('span',p.name));p.el=l.firstChild;return l}));
     $('clock').textContent='Дайындал!';$('big').textContent=3;view();send();
     const iv=setInterval(()=>{count--;$('big').textContent=count;if(!count){clearInterval(iv);phase='race';t0=last=Date.now();view()}send()},1000);
@@ -2549,7 +2551,7 @@ function host(){
     for(const p of P.values()){
       const v=now-p.seen>1500?0:p.lvl;
       p.peak=Math.max(p.peak,v);p.pos+=Math.pow(v,1.6)*dt/FULL_MS;
-      p.el.style.left=`calc((100% - 44px - var(--h)*1.7)*${Math.min(1,p.pos)})`;
+      p.el.style.left=`calc(var(--nm) + (100% - var(--nm) - 44px - var(--h)*1.7)*${Math.min(1,p.pos)})`;
       if(p.pos>=1)done=true;
     }
     $('clock').textContent='Айқайла! '+Math.max(0,Math.ceil((RACE_MS-now+t0)/1000));
@@ -2583,14 +2585,14 @@ function admin(room,key){
   const btn=(t,c)=>{const b=el('button',t);b.className='go';b.onclick=()=>go(c);return b};
   function draw(d){
     const top=[...d.p].sort((a,b)=>a.place-b.place)[0];
-    $('ast').textContent={lobby:`Ойыншылар: ${d.p.length} / 12`,count:'Дайындал… '+d.left,race:'Жарыс жүріп жатыр: '+d.left,wait:'Жеңімпаз: '+(top?top.name:'')+'. Әзірге тек сен көріп тұрсың.',end:'Жарияланды! Жеңімпаз: '+(top?top.name:'')}[d.phase]||'';
+    $('ast').textContent={lobby:`Ойыншылар: ${d.p.length} / ${MAX}`,count:'Дайындал… '+d.left,race:'Жарыс жүріп жатыр: '+d.left,wait:'Жеңімпаз: '+(top?top.name:'')+'. Әзірге тек сен көріп тұрсың.',end:'Жарияланды! Жеңімпаз: '+(top?top.name:'')}[d.phase]||'';
     if(ph!==d.phase){ph=d.phase;rows.clear();$('acts').replaceChildren(...({lobby:[btn('Жарысты бастау','start')],race:[btn('Қазір тоқтату','stop')],wait:[btn('Жеңімпазды жариялау','reveal')],end:[btn('Тағы ойнау','again')]}[ph]||[]))}
     if(ph==='lobby'&&$('acts').firstChild)$('acts').firstChild.disabled=!d.p.length;
     const L=[...d.p].sort(ph==='race'?(a,b)=>b.pos-a.pos:(a,b)=>a.place-b.place);
     const ids=new Set(L.map(p=>p.id));for(const k of rows.keys())if(!ids.has(k))rows.delete(k);
     const els=L.map(p=>{
       let r=rows.get(p.id);
-      if(!r){r=el('div');r.className='row';r.innerHTML=car(Math.min(11,Math.max(0,p.car|0)));const mid=el('div');mid.append(el('span'),el('small'));const m=el('div');m.className='m';m.append(el('i'));mid.append(m);
+      if(!r){r=el('div');r.className='row';r.innerHTML=car(Math.min(MAX-1,Math.max(0,p.car|0)));const mid=el('div');mid.append(el('span'),el('small'));const m=el('div');m.className='m';m.append(el('i'));mid.append(m);
         r.append(mid);if(ph==='lobby'){const b=el('button','Шығару');b.onclick=()=>go('kick',p.id);r.append(b)}else r.append(el('b'));rows.set(p.id,r)}
       const fin=ph==='wait'||ph==='end',v=fin?p.peak:p.lvl;
       r.querySelector('span').textContent=p.name;
@@ -2627,7 +2629,7 @@ function player(room){
     else if(S.phase==='lobby'){
       if(wasIn&&Date.now()-asked>3000)return out('Ойыннан шығып қалдың. Қайта кір.');
       if(S.p.some(x=>x[1]===mine))return out('Бұл машинаны басқа біреу алып қойды. Басқасын таңда.');
-      if(S.p.length>=12)return out('Орын толды. Келесі жарысты күт.');
+      if(S.p.length>=MAX)return out('Орын толды. Келесі жарысты күт.');
     }
     if(!me)m.textContent=S.phase==='lobby'?'Кіріп жатырсың…':'Жарыс жүріп жатыр. Келесісіне кіресің.';
     else m.textContent={lobby:'Дайынсың! Экранға қара.',count:'Дайындал… '+S.count,race:'АЙҚАЙЛА!',wait:'Мәре! Жеңімпазды күт…',end:me[2]===1?'Сен жеңдің!':me[2]+'-орын. Қаттылығың '+me[3]+'%'}[S.phase]||'';
